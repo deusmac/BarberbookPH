@@ -11,6 +11,11 @@
         @include('partials.theme-switch')
     </header>
     <main class="cmain">
+        @if (auth()->user() && ! auth()->user()->hasVerifiedEmail())
+            <div class="card soft" role="status">Verify your email to confirm bookings.
+                <form method="post" action="{{ route('verification.send') }}" style="display:inline">@csrf<button class="btn sm secondary" type="submit">Send the link</button></form>
+            </div>
+        @endif
         @if ($errors->any())
             <div class="card soft" role="alert"><ul class="plain">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
         @endif

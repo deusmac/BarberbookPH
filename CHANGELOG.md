@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04
+- Fresh-clone fix: added `web/tests/Unit/.gitkeep` (PHPUnit aborted without the directory). Suite verified green.
+- Added password reset (`/forgot-password`, throttled, same answer for unknown emails), email verification (sent at registration, required only to confirm a booking, banner + resend), throttles on booking start/confirm/reschedule/cancel/slots. 6 new tests (54 total).
+- Email provider switched from Gmail to Resend (SMTP, `.env` only). Docs updated.
+- Open: Resend API key + test send, MySQL run, deploy (host to be confirmed by JC), owner pages at 390px, real shop data, Chapter 3.
+
 ## 2026-10-09 (session 1, continued)
 - Real system built in `web/` (Laravel 12): schema, models, AvailabilityService, BookingService, email notifications, auth + roles, customer area, owner area, DemoSeeder, 48 passing tests, browser E2E on SQLite.
 - Security review finding fixed: SMS log driver leaked numbers and bodies; then SMS and Semaphore removed entirely on JC's instruction (email only).

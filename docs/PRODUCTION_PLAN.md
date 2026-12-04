@@ -1,11 +1,11 @@
 # BarberBook PH: production build plan
 
-Goal: turn the clickable demo into the real system described in the thesis (Laravel + MySQL, Gmail SMTP email), usable by a real partner barbershop.
+Goal: turn the clickable demo into the real system described in the thesis (Laravel + MySQL, Resend SMTP email), usable by a real partner barbershop.
 
 ## Stack
 - Laravel 12, PHP 8.3, Blade views, vanilla JS (no build step needed to run).
 - Database: SQLite for local development and tests, MySQL in production (change `.env` only).
-- Email: Laravel Mail. `MAIL_MAILER=log` locally, Gmail SMTP in production.
+- Email: Laravel Mail. `MAIL_MAILER=log` locally, Resend SMTP in production.
 - Timezone: Asia/Manila.
 - Themes: Clay (default) and Neo-brutal, switchable, stored in a cookie.
 

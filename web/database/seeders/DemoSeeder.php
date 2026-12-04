@@ -142,6 +142,7 @@ class DemoSeeder extends Seeder
     {
         $juan = User::firstOrCreate(['email' => 'juan@example.com'], [
             'name' => 'Juan Dela Cruz', 'password' => 'password', 'role' => 'customer', 'mobile' => '09171234567',
+            'email_verified_at' => now(),
         ]);
         CustomerPreference::updateOrCreate(['user_id' => $juan->id], [
             'style_id' => $style?->id, 'guard' => 2, 'top' => 'Medium', 'beard' => 'Line-up only',

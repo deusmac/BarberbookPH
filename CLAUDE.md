@@ -14,17 +14,17 @@
   3. `handoff/`: the thesis backup (Chapters 1-2, decks, UI sources) from the earlier Cowork session. Do not redo that work.
 - **Current phase:** real system built and browser-tested locally (SQLite). Not deployed. No real email sent yet.
 
-## 1. Current status (2026-10-09)
+## 1. Current status (2026-12-04)
 
 - Works (tested): registration with privacy consent, login, roles; customer booking wizard (style, barber + preferences, schedule, review, confirm); duration-aware availability with breaks, days off, past times; double booking impossible; reschedule keeps the reference; cancel with required reason; rating; .ics download; profile with "usual" preferences; owner queue (timeline + list), preference card, status actions, walk-ins, barbers and hours, style manager, services and prices, reports (SVG) + CSV export, feedback; email notifications (confirmed, moved, cancelled, 1-hour reminder).
-- Tests: `cd web && php artisan test` (48 tests, 381 assertions at last run). Browser E2E was run with Playwright against `php artisan serve` on SQLite (scripts were throwaway, in /tmp).
-- NOT done / unverified: real Gmail SMTP send; MySQL run; deployment; owner pages at 390px width (only desktop checked); password reset and email verification; Chapter 3 of the thesis.
+- Tests: `cd web && php artisan test` (54 tests, 404 assertions at last run, 2026-12-04). Browser E2E was run with Playwright against `php artisan serve` on SQLite (scripts were throwaway, in /tmp).
+- NOT done / unverified: real Resend send (needs API key); MySQL run; deployment; owner pages at 390px width (only desktop checked); real shop data; Chapter 3 of the thesis. Done 2026-12-04: password reset, email verification (required to confirm a booking), rate limits on auth and booking routes.
 - Default theme is **Claude** (warm beige + terracotta orange, serif headings). Clay and Brutal are selectable.
 
 ## 2. Decisions (do not relitigate without JC)
 
 - **Stack follows the thesis:** Laravel + MySQL. SQLite is for local dev and tests only (`.env` change switches). PHP 8.3, Laravel 12, Blade, vanilla JS, no build step.
-- **Email only.** SMS and the Semaphore gateway were removed on JC's instruction (2026-10-09). Notifications are Laravel Mail (Gmail SMTP in production). The mobile number is kept so the shop can call the customer. Do not re-add SMS unless JC asks.
+- **Email only.** SMS and the Semaphore gateway were removed on JC's instruction (2026-10-09). Notifications are Laravel Mail via Resend SMTP in production (JC dropped Gmail on 2026-12-04; no code change, `.env` only, see `docs/DEPLOY.md`). The mobile number is kept so the shop can call the customer. Do not re-add SMS unless JC asks.
 - **No online payment** (pay at the shop). No AI or AR hairstyle preview. No native app. These match the thesis delimitations.
 - **Single partner shop** is bookable (Kings Cut Barbershop, placeholder name/data); two "coming soon" shops exist for the demo story. Schema is multi-shop.
 - **Themes (user-selectable, cookie `bb_theme`, localStorage key `barberbook-theme` in the demo):**
@@ -52,7 +52,7 @@
 - Tests: `cd web && php artisan test`. Use `Carbon::setTestNow` for time. Tests use in-memory SQLite.
 - Browser checks: Playwright (chromium preinstalled; `NODE_PATH=$(npm root -g) node script.js`; do not run `playwright install`). Freeze the clock with `page.clock.install` for the demo; the real app uses server time (Asia/Manila), so at night "today" has no free slots (correct, not a bug).
 - Demo checks: build, `node --check` the extracted script, then Playwright flows.
-- Production: see `docs/DEPLOY.md` (MySQL, Gmail app password, cron, `storage:link`, HTTPS, change owner password).
+- Production: see `docs/DEPLOY.md` (MySQL, Resend API key, cron, `storage:link`, HTTPS, change owner password).
 
 ## 5. Guardrails
 
@@ -77,9 +77,9 @@
 
 ## 7. Backlog (priority order)
 
-1. Deploy to a PHP 8.3 + MySQL host; send a real test email through Gmail SMTP; run the suite once on MySQL.
+1. Deploy to a PHP 8.3 + MySQL host; send a real test email through Resend; run the suite once on MySQL.
 2. Owner pages at 390px; accessibility pass (focus order, contrast in all three themes).
-3. Password reset and email verification; rate limits on booking endpoints.
+3. (done 2026-12-04) Password reset, email verification, rate limits.
 4. Real shop data in place of placeholders; privacy contact in the footer (RA 10173).
 5. Thesis Chapter 3 (methodology: Agile, respondents, ISO/IEC 25010 questionnaire, statistical treatment, ethics RA 10173). See `handoff/HANDOFF.md` section 10.
 6. Optional: owner-managed announcements, multiple shops with a shop switcher, i18n (Filipino).

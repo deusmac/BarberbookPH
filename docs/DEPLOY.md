@@ -18,7 +18,7 @@ Tests: `php artisan test`.
 1. **Server**: PHP 8.3+, MySQL 8 (or MariaDB 10.6+), a web server pointing at `web/public`. Shared hosting with PHP 8.3 works.
 2. **Environment** (`web/.env`): `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain`, `APP_TIMEZONE=Asia/Manila`.
 3. **MySQL**: set `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, then `php artisan migrate --force` and `php artisan db:seed --force` once.
-4. **Email (Gmail SMTP)**: turn on 2-step verification on the Gmail account, create an App Password, then set `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME=<gmail address>`, `MAIL_PASSWORD=<app password>`, `MAIL_ENCRYPTION=tls`, `MAIL_FROM_ADDRESS=<gmail address>`.
+4. **Email (Resend over SMTP)**: create a Resend account and an API key, then set `MAIL_MAILER=smtp`, `MAIL_SCHEME=smtps`, `MAIL_HOST=smtp.resend.com`, `MAIL_PORT=465`, `MAIL_USERNAME=resend`, `MAIL_PASSWORD=<Resend API key>`, `MAIL_FROM_ADDRESS=<address on a domain verified in Resend>`. Until a domain is verified, Resend only delivers to the account owner's own email, using `onboarding@resend.dev` as the sender. No code change is needed. Never commit the API key.
 5. **Reminders**: add one cron line so the scheduler runs every minute (it sends the 1 hour reminder emails):
    `* * * * * cd /path/to/web && php artisan schedule:run >> /dev/null 2>&1`
 6. **Files**: `php artisan storage:link`; make `storage/` and `bootstrap/cache/` writable by the web user.

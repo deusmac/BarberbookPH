@@ -12,6 +12,7 @@
         <div><label class="lbl" for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
         <label class="row small"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
         <button class="btn block" type="submit">Sign in</button>
+        <p class="small muted"><a href="{{ route('password.request') }}">Forgot your password?</a></p>
         <p class="small muted">New here? <a href="{{ route('register') }}">Create an account</a></p>
     </form>
     @include('partials.theme-switch')

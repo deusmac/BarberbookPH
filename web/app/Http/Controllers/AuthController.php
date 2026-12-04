@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Shop;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
@@ -52,6 +53,7 @@ class AuthController extends Controller
             'name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'],
             'mobile' => preg_replace('/\D+/', '', $data['mobile']), 'role' => 'customer',
         ]);
+        event(new Registered($user)); // sends the verification link
         Auth::login($user);
         $request->session()->regenerate();
 
