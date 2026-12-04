@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Services\BookingService;
 use App\Support\Ics;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
@@ -88,9 +89,14 @@ class GuestBookingController extends Controller
         $v = $request->validate(['reference' => 'required|string|max:30', 'mobile' => 'required|string|max:30']);
         $mobile = preg_replace('/\D+/', '', $v['mobile']);
         $b = Booking::with('user')->where('reference', strtoupper(trim($v['reference'])))->first();
-        $ok = $b && $mobile !== '' && $this->tail($b->contactMobile()) === $this->tail($mobile);
+        $key = 'find:'.strtoupper(trim($v['reference']));
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return back()->withErrors(['reference' => 'Too many tries for this reference. Please wait a few minutes.']);
+        }
+        RateLimiter::hit($key, 600);
+        $ok = $b && ! $b->user_id && $mobile !== '' && $this->tail($b->contactMobile()) === $this->tail($mobile);
         if (! $ok || ! $b->manage_token) {
-            return back()->withInput($request->only('reference'))->withErrors(['reference' => 'We could not find a booking with that reference and mobile number.']);
+            return back()->withInput($request->only('reference'))->withErrors(['reference' => 'We could not find a guest booking with that reference and mobile number. If you booked with an account, sign in and open My bookings.']);
         }
 
         return redirect()->route('guest.booking', $b->manage_token);

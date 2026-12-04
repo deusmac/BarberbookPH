@@ -129,7 +129,7 @@ class WizardController extends Controller
             'email' => 'nullable|email|max:120',
         ], ['mobile.regex' => 'Enter a Philippine mobile number like 0917 123 4567.', 'name.required' => 'Please enter your name.']);
         $this->put(['contact' => [
-            'name' => trim($v['name']), 'mobile' => preg_replace('/\D+/', '', $v['mobile']), 'email' => trim((string) ($v['email'] ?? '')),
+            'name' => trim($v['name']), 'mobile' => '0'.substr(preg_replace('/\D+/', '', $v['mobile']), -10), 'email' => trim((string) ($v['email'] ?? '')),
         ], 'contact_done' => true]);
 
         return redirect()->route('customer.book.style');
@@ -309,17 +309,22 @@ class WizardController extends Controller
             return redirect()->route('customer.book.details')->with('toast_error', 'Please tell us who is booking.');
         }
         // Light abuse guard for guest bookings: a few open bookings per phone number.
-        $open = Booking::where('guest_mobile', $c['mobile'])->whereIn('status', ['pending', 'confirmed'])
-            ->whereDate('date', '>=', now()->format('Y-m-d'))->count();
+        $user = $request->user();
+        $open = Booking::where(fn ($q) => $q->where('guest_mobile', $c['mobile'])->when($user, fn ($x) => $x->orWhere('user_id', $user->id)))
+            ->whereIn('status', ['pending', 'confirmed'])->whereDate('date', '>=', now()->format('Y-m-d'))->count();
         if ($open >= 3) {
             return redirect()->route('customer.book.review')->with('toast_error', 'This mobile number already has 3 upcoming bookings. Please cancel one first or call the shop.');
         }
-        $user = $request->user();
+        // Stop the form being used to mail strangers: after 3 bookings per address in an hour, skip the email.
+        $email = $c['email'] ?: null;
+        if ($email && Booking::where('guest_email', $email)->where('created_at', '>=', now()->subHour())->count() >= 3) {
+            $email = null;
+        }
         try {
             $booking = $svc->create([
                 'shop_id' => $d['shop_id'], 'service_id' => $d['service_id'], 'style_id' => $d['style_id'],
                 'barber_id' => $d['barber'], 'date' => $d['date'], 'start_min' => (int) $d['start_min'],
-                'user_id' => $user?->id, 'guest_name' => $c['name'], 'guest_mobile' => $c['mobile'], 'guest_email' => $c['email'] ?: null,
+                'user_id' => $user?->id, 'guest_name' => $c['name'], 'guest_mobile' => $c['mobile'], 'guest_email' => $email,
                 'prefs' => $d['prefs'], 'photo_path' => $d['photo_path'],
             ]);
         } catch (SlotTakenException $e) {

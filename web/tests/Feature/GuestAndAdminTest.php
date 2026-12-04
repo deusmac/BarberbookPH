@@ -98,6 +98,8 @@ class GuestAndAdminTest extends TestCase
         $b = Booking::first();
         $this->post('/find-booking', ['reference' => $b->reference, 'mobile' => '0999 000 0000'])->assertSessionHasErrors('reference');
         $this->post('/find-booking', ['reference' => strtolower($b->reference), 'mobile' => '+63 917 555 0101'])->assertRedirect(route('guest.booking', $b->manage_token));
+        $b->update(['user_id' => User::factory()->create()->id]);
+        $this->post('/find-booking', ['reference' => $b->reference, 'mobile' => '09175550101'])->assertSessionHasErrors('reference');
     }
 
     public function test_one_phone_number_cannot_hold_more_than_three_open_bookings(): void
