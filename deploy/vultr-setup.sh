@@ -14,6 +14,12 @@ IP="$(curl -4fsS https://ifconfig.me || hostname -I | awk '{print $1}')"
 URL="http://${IP}"; [ -n "$DOMAIN" ] && URL="https://${DOMAIN}"
 DBPASS="$(openssl rand -hex 16)"; OWNERPASS="$(openssl rand -base64 12 | tr -d '/+=')"
 
+# 1 GB servers: add swap so MySQL is not killed when memory runs short.
+if ! swapon --show | grep -q .; then
+  fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
 apt-get install -y nginx mysql-server git unzip curl composer \
