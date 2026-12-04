@@ -15,7 +15,7 @@ Open http://localhost:8000. The owner account comes from `OWNER_EMAIL` / `OWNER_
 Tests: `php artisan test`.
 
 ## Vultr (Ubuntu 24.04), one script
-Create a Vultr Cloud Compute server (Ubuntu 24.04, 1 GB RAM is enough, Singapore region is closest). Optionally point a domain's A record at its IP first. SSH in as root and run `deploy/vultr-setup.sh` (variables are listed at the top of the file). It installs nginx, PHP 8.3, MySQL, runs migrations and seeders, sets up cron, nightly DB backups and HTTPS (when `DOMAIN` is set), and prints the owner login. Re-run it to update (it pulls and migrates, keeps `.env`).
+Create a Vultr Cloud Compute server (Ubuntu 24.04, 1 GB RAM is enough, Singapore region is closest). Optionally point a domain's A record at its IP first. SSH in as root and run `deploy/vultr-setup.sh` (variables are listed at the top of the file). It installs nginx, PHP 8.3, MySQL, runs migrations and seeders, sets up cron, nightly DB backups (root-only, kept 14 days, in /var/backups/barberbook) and HTTPS (when `DOMAIN` is set), and prints the owner login. Re-run it to update (it pulls and migrates, keeps `.env`).
 
 ## Production checklist
 1. **Server**: PHP 8.3+, MySQL 8 (or MariaDB 10.6+), a web server pointing at `web/public`. Shared hosting with PHP 8.3 works.

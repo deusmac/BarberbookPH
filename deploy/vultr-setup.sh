@@ -78,7 +78,8 @@ nginx -t && systemctl reload nginx
 [ -n "$DOMAIN" ] && certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$OWNER_EMAIL" --redirect
 
 echo "* * * * * www-data cd ${APP}/web && php artisan schedule:run >> /dev/null 2>&1" > /etc/cron.d/barberbook
-echo "17 3 * * * root mysqldump barberbook | gzip > /var/backups/barberbook-\$(date +\\%F).sql.gz && find /var/backups -name 'barberbook-*.sql.gz' -mtime +14 -delete" >> /etc/cron.d/barberbook
+install -d -m 700 /var/backups/barberbook
+echo "17 3 * * * root umask 077; mysqldump barberbook | gzip > /var/backups/barberbook/db-\$(date +\\%F).sql.gz && find /var/backups/barberbook -name 'db-*.sql.gz' -mtime +14 -delete" >> /etc/cron.d/barberbook
 
 echo; echo "Done. Site: ${URL}"
 [ "${FIRST:-}" = 1 ] && echo "Owner login: ${OWNER_EMAIL} / ${OWNERPASS}   (change it after first login)"
