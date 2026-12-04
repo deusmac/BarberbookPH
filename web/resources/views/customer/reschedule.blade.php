@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 @section('title', 'Reschedule - BarberBook PH')
-@section('back', route('customer.bookings'))
+@section('back', isset($guestToken) ? route('guest.booking', $guestToken) : route('customer.bookings'))
 @push('head')<link rel="stylesheet" href="{{ asset('css/customer.css') }}">@endpush
 @section('content')
 <h2 class="up">Reschedule</h2>

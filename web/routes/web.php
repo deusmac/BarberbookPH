@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordResetController;
@@ -27,6 +28,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Public booking flow (guests allowed) and private booking links.
+Route::group([], base_path('routes/booking.php'));
+
 // Customer area (routes/customer.php) and owner area (routes/owner.php).
 Route::middleware(['auth', 'auth.session', 'role:customer'])->group(base_path('routes/customer.php'));
 Route::middleware(['auth', 'auth.session', 'role:owner'])->prefix('owner')->name('owner.')->group(base_path('routes/owner.php'));
@@ -35,4 +39,8 @@ Route::middleware(['auth', 'auth.session', 'role:owner'])->prefix('owner')->name
 Route::middleware(['auth', 'auth.session', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/settings', [AdminSettingsController::class, 'show'])->name('settings');
     Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/bookings', [AdminDashboardController::class, 'bookings'])->name('bookings');
+    Route::get('/bookings/export', [AdminDashboardController::class, 'export'])->middleware('throttle:10,1')->name('bookings.export');
+    Route::get('/customers', [AdminDashboardController::class, 'customers'])->name('customers');
 });

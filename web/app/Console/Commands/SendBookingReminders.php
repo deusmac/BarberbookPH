@@ -19,7 +19,7 @@ class SendBookingReminders extends Command
         Booking::with(['user', 'barber', 'shop'])
             ->whereDate('date', now()->format('Y-m-d'))
             ->whereIn('status', ['pending', 'confirmed'])
-            ->whereNotNull('user_id')->whereNull('reminder_sent_at')
+            ->where(fn ($q) => $q->whereNotNull('user_id')->orWhereNotNull('guest_email'))->whereNull('reminder_sent_at')
             ->where('start_min', '>', $nowMin)->where('start_min', '<=', $nowMin + $window)
             ->each(function (Booking $b) use ($notify, &$sent) {
                 $notify->reminder($b);

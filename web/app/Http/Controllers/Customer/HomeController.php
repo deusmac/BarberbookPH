@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Shop;
-use App\Models\Style;
-use App\Services\AvailabilityService;
 use App\Support\Fmt;
 use Illuminate\Http\Request;
 
@@ -36,33 +34,5 @@ class HomeController extends Controller
             'open' => $shops->mapWithKeys(fn ($s) => [$s->id => self::openNow($s)]),
             'favorite' => $user->favoriteBarber,
         ]);
-    }
-
-    public function shop(Shop $shop)
-    {
-        abort_unless($shop->isBookable(), 404);
-        $avail = new AvailabilityService();
-        $services = $shop->services()->where('active', true)->orderBy('id')->get();
-        $barbers = $shop->barbers()->where('active', true)->with('dayOffs')->get();
-        $next = $barbers->mapWithKeys(fn ($b) => [$b->id => $avail->nextFreeLabel($b)]);
-
-        return view('customer.shop', [
-            'shop' => $shop, 'services' => $services, 'barbers' => $barbers, 'next' => $next,
-            'default' => $services->firstWhere('name', 'Haircut')?->id ?? $services->first()?->id,
-            'open' => self::openNow($shop),
-        ]);
-    }
-
-    public function styles(Request $request)
-    {
-        $cats = ['Trending', 'Fades', 'Classic', 'Textured', 'Kids', 'All'];
-        $cat = in_array($request->query('cat'), $cats, true) ? $request->query('cat') : 'Trending';
-        $shop = Shop::where('is_partner', true)->firstOrFail();
-        $styles = Style::visible()->where('shop_id', $shop->id)
-            ->when($cat === 'Trending', fn ($q) => $q->where('trending', true))
-            ->when(! in_array($cat, ['Trending', 'All'], true), fn ($q) => $q->where('category', $cat))
-            ->orderBy('id')->get();
-
-        return view('customer.styles', ['styles' => $styles, 'cat' => $cat, 'cats' => $cats]);
     }
 }

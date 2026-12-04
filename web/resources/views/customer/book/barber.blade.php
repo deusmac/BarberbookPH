@@ -3,7 +3,7 @@
 @section('back', route('customer.book.style'))
 @push('head')<link rel="stylesheet" href="{{ asset('css/customer.css') }}">@endpush
 @section('content')
-@include('customer.partials.stepbar', ['cur' => 2])
+@include('customer.partials.stepbar', ['cur' => 4])
 @php($p = old() ? old() + $d['prefs'] : $d['prefs'])
 <form method="post" action="{{ route('customer.book.barber.save') }}" class="col" id="prefsForm">
     @csrf
@@ -45,7 +45,7 @@
             <textarea class="textarea" id="notes" name="notes" maxlength="200" placeholder="Tell the barber what to watch out for">{{ $p['notes'] ?? '' }}</textarea>
             <div class="tiny muted" style="text-align:right"><span id="notesCount">{{ mb_strlen($p['notes'] ?? '') }}</span>/200</div>
         </div>
-        <label class="row small"><input type="checkbox" name="save_usual" value="1" {{ old('save_usual', $d['save_usual'] ? '1' : '') ? 'checked' : '' }}> <span>Save as my usual</span></label>
+        @auth<label class="row small"><input type="checkbox" name="save_usual" value="1" {{ old('save_usual', $d['save_usual'] ? '1' : '') ? 'checked' : '' }}> <span>Save as my usual</span></label>@endauth
     </section>
     <button class="btn block" type="submit">Continue</button>
 </form>

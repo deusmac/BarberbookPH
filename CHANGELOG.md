@@ -28,3 +28,9 @@
 - Imported the thesis handoff into `deusmac/BarberbookPH` (JC created the repo; the integration cannot).
 - Built the single-file demo from the spec with two Haiku agents (customer + owner screens) plus the shell, router, tour and split-screen sync; Playwright-verified; published as a private artifact.
 - Added Clay theme and a theme switch to the demo; wrote spec section 3.7.
+
+## 2026-12-05 (guest booking and admin panel)
+- Done: guest-first booking wizard (shop, details, style, barber, time, review), private booking links with cancel/reschedule/.ics, find-my-booking lookup, guest email/mobile stored on bookings (migration `2026_12_05_000001`), reminders and notifications use the booking's contact email, styles tab removed, guest-aware header and phone tabs, admin dashboard + bookings + customers + CSV export, named throttles.
+- Files: `routes/booking.php`, `Customer/WizardController.php`, `Customer/GuestBookingController.php`, `Admin/DashboardController.php`, `Support/Ics.php`, `Services/BookingService.php`, `Services/NotificationService.php`, views under `customer/book`, `guest`, `admin`, `tests/Feature/GuestAndAdminTest.php`.
+- Tests: 70 passing. Browser check (Playwright) of the guest flow and admin pages at 1280 and 390 px.
+- Open: deploy with `bash /var/www/barberbook/deploy/update.sh` (runs the new migration); real shop data; Resend key; owner pages at 390px; owner CSV could include contact columns.

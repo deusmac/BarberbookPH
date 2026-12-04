@@ -40,12 +40,6 @@ class AccountSecurityTest extends TestCase
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
     }
 
-    public function test_unverified_customer_cannot_confirm_a_booking(): void
-    {
-        $user = User::factory()->create(['role' => 'customer', 'email_verified_at' => null]);
-        $this->actingAs($user)->post('/book/confirm')->assertRedirect(route('verification.notice'));
-    }
-
     public function test_password_reset_flow(): void
     {
         Notification::fake();

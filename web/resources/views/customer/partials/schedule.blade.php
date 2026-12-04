@@ -22,7 +22,7 @@
         </div>
     </form>
 </section>
-<section class="card" id="slotsCard" data-api="{{ route('customer.slots') }}" data-barber="{{ $slotsBarber }}" data-booking="{{ $booking?->id }}">
+<section class="card" id="slotsCard" data-api="{{ route('customer.slots') }}" data-barber="{{ $slotsBarber }}" data-booking="{{ $booking?->id }}" data-token="{{ $guestToken ?? '' }}">
     <div class="b up" id="slotsTitle">Time slots{{ $date ? ' - '.\App\Support\Fmt::dateShort($date) : '' }}</div>
     <form method="post" action="{{ $saveRoute }}" id="slotForm">
         @csrf

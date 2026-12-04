@@ -62,6 +62,8 @@ class Booking extends Model
 
     public function statusLabel(): string { return self::STATUSES[$this->status] ?? $this->status; }
     public function customerName(): string { return $this->user?->name ?? $this->guest_name ?? 'Walk-in guest'; }
+    public function contactEmail(): ?string { return $this->guest_email ?: $this->user?->email; }
+    public function contactMobile(): ?string { return $this->guest_mobile ?: $this->user?->mobile; }
     public function timeLabel(): string { return Fmt::time($this->start_min); }
 
     public static function durationFor(Service $service, ?Style $style): int

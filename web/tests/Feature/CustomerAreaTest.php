@@ -54,8 +54,9 @@ class CustomerAreaTest extends TestCase
     {
         $svc = Service::where('name', 'Haircut')->first();
         $style = Style::where('name', 'Low Fade')->first();
-        $this->actingAs($this->user)->post('/book/start', ['service_id' => $svc->id] + $startExtra)->assertRedirect(route('customer.book.style'));
-        $this->post('/book/style', ['style_id' => $style->id])->assertRedirect(route('customer.book.barber'));
+        $this->actingAs($this->user)->post('/book/start', ['shop_id' => $this->shop->id] + $startExtra)->assertRedirect(route('customer.book.details'));
+        $this->post('/book/details', ['name' => 'Juan Dela Cruz', 'mobile' => '09171234567', 'email' => 'juan@example.com'])->assertRedirect(route('customer.book.style'));
+        $this->post('/book/style', ['service_id' => $svc->id, 'style_id' => $style->id])->assertRedirect(route('customer.book.barber'));
         $this->post('/book/barber', ['barber' => 'any', 'guard' => 2, 'top' => 'Short', 'beard' => 'None', 'extras' => ['Hair wash'], 'notes' => 'Thanks', 'save_usual' => 1])
             ->assertRedirect(route('customer.book.schedule'));
         $this->post('/book/schedule', ['date' => $this->date, 'start_min' => 600])->assertRedirect(route('customer.book.review'));
@@ -77,22 +78,19 @@ class CustomerAreaTest extends TestCase
         $this->get('/home')->assertOk()->assertSee('Quick rebook')->assertSee('Coming soon');
         $this->get('/home?q=zzzz')->assertOk()->assertSee('No shops match');
         $this->get('/home?q=kings')->assertOk()->assertSee('Kings Cut');
-        $this->get(route('customer.shop', $this->shop))->assertOk()->assertSee('Pay at the shop')->assertSee('Next free');
-        $this->get('/styles')->assertOk();
-        $this->get('/styles?cat=All')->assertOk()->assertSee('Low Fade');
-        $this->get('/styles?cat=Fades')->assertOk();
+        $this->get('/book')->assertOk()->assertSee('Choose a barbershop')->assertSee('Coming soon');
         $this->get('/bookings')->assertOk()->assertSee($b->reference);
         $this->get('/bookings?tab=past')->assertOk();
         $this->get('/bookings?tab=cancelled')->assertOk();
         $this->get('/bookings/'.$b->id.'/reschedule')->assertOk();
         $this->get('/profile')->assertOk()->assertSee('RA 10173');
-        $this->get('/booking/'.$b->id.'/done')->assertOk()->assertSee('Preview only')->assertDontSee('SMS');
-        $this->get('/book/style')->assertRedirect(route('customer.home'));
+        $this->get('/b/'.$b->manage_token)->assertOk()->assertSee($b->reference)->assertDontSee('SMS');
+        $this->get('/book/style')->assertRedirect(route('customer.book.shops'));
     }
 
     public function test_coming_soon_shop_is_not_bookable(): void
     {
-        $this->actingAs($this->user)->get(route('customer.shop', Shop::where('slug', 'fadez-manila')->first()))->assertNotFound();
+        $this->actingAs($this->user)->post('/book/start', ['shop_id' => Shop::where('slug', 'fadez-manila')->first()->id])->assertNotFound();
     }
 
     public function test_wizard_happy_path_creates_booking(): void
@@ -106,7 +104,8 @@ class CustomerAreaTest extends TestCase
 
         $res = $this->post('/book/confirm');
         $b = Booking::where('user_id', $this->user->id)->firstOrFail();
-        $res->assertRedirect(route('customer.booked', $b));
+        $res->assertRedirect(route('guest.booking', $b->manage_token));
+        $this->assertSame('juan@example.com', $b->guest_email);
         $this->assertSame('confirmed', $b->status);
         $this->assertSame(600, $b->start_min);
         $this->assertSame(150.0, (float) $b->price);                       // from the service, not the request
@@ -114,7 +113,7 @@ class CustomerAreaTest extends TestCase
         $this->assertNotNull($b->reference);
         $this->assertSame('Short', CustomerPreference::where('user_id', $this->user->id)->first()->top);
         $this->assertNull(session('draft'));
-        $this->get('/booking/'.$b->id.'/done')->assertOk()->assertSee($b->reference);
+        $this->get('/b/'.$b->manage_token)->assertOk()->assertSee($b->reference);
         $this->get('/bookings/'.$b->id.'/ics')->assertOk()->assertHeader('Content-Type', 'text/calendar; charset=utf-8')->assertSee('BEGIN:VEVENT', false);
     }
 
@@ -132,7 +131,7 @@ class CustomerAreaTest extends TestCase
     {
         Storage::fake('public');
         $style = Style::first();
-        $this->actingAs($this->user)->post('/book/start', ['style_id' => $style->id]);
+        $this->actingAs($this->user)->post('/book/start', ['shop_id' => $this->shop->id, 'style_id' => $style->id]);
         $this->post('/book/style', ['action' => 'continue', 'photo' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('photo');
         $this->post('/book/style', ['action' => 'continue', 'photo' => UploadedFile::fake()->image('ref.jpg')->size(5000)])->assertSessionHasErrors('photo');
         $this->post('/book/style', ['action' => 'continue', 'photo' => UploadedFile::fake()->image('ref.jpg')])->assertRedirect(route('customer.book.barber'));
@@ -163,7 +162,7 @@ class CustomerAreaTest extends TestCase
     {
         $svc = Service::where('name', 'Haircut')->first();
         $jhun = Barber::where('name', 'Jhun')->first();
-        $this->actingAs($this->user)->post('/book/start', ['service_id' => $svc->id]);
+        $this->actingAs($this->user)->post('/book/start', ['shop_id' => $this->shop->id, 'service_id' => $svc->id]);
         $this->post('/book/barber', ['barber' => $jhun->id]);
         $this->mkBooking(User::factory()->create(['role' => 'customer']), ['barber_id' => $jhun->id, 'start_min' => 600]);
         $this->get('/book/schedule?date='.$this->date)->assertSee('slot taken', false)->assertSee('Taken');

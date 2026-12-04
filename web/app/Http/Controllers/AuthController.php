@@ -14,7 +14,7 @@ class AuthController extends Controller
     public function landing()
     {
         if ($u = Auth::user()) {
-            return redirect($u->isOwner() ? route('owner.queue') : route('customer.home'));
+            return redirect($u->isAdmin() ? route('admin.dashboard') : ($u->isOwner() ? route('owner.queue') : route('customer.home')));
         }
 
         $shop = Shop::where('is_partner', true)->first();
@@ -36,7 +36,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $user = Auth::user();
 
-        return redirect()->intended($user->isOwner() ? route('owner.queue') : route('customer.home'));
+        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : ($user->isOwner() ? route('owner.queue') : route('customer.home')));
     }
 
     public function showRegister() { return view('auth.register'); }

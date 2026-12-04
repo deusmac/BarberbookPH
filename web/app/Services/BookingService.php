@@ -6,6 +6,7 @@ use App\Exceptions\SlotTakenException;
 use App\Models\Barber;
 use App\Models\Booking;
 use App\Models\CustomerPreference;
+use Illuminate\Support\Str;
 use App\Models\Feedback;
 use App\Models\Service;
 use App\Models\Shop;
@@ -24,7 +25,7 @@ class BookingService
     }
 
     /**
-     * @param array{shop_id:int,service_id:int,style_id?:?int,barber_id:int|string,date:string,start_min:int,user_id?:?int,guest_name?:?string,prefs?:array,photo_path?:?string,is_walkin?:bool,status?:string,notify?:bool} $in
+     * @param array{shop_id:int,service_id:int,style_id?:?int,barber_id:int|string,date:string,start_min:int,user_id?:?int,guest_name?:?string,guest_mobile?:?string,guest_email?:?string,prefs?:array,photo_path?:?string,is_walkin?:bool,status?:string,notify?:bool} $in
      * @throws SlotTakenException
      */
     public function create(array $in): Booking
@@ -50,6 +51,9 @@ class BookingService
                 'shop_id' => $shop->id,
                 'user_id' => $in['user_id'] ?? null,
                 'guest_name' => $in['guest_name'] ?? null,
+                'guest_mobile' => $in['guest_mobile'] ?? null,
+                'guest_email' => $in['guest_email'] ?? null,
+                'manage_token' => Str::random(32),
                 'barber_id' => $barber->id,
                 'service_id' => $service->id,
                 'style_id' => $style?->id,
@@ -67,7 +71,7 @@ class BookingService
             return $b;
         });
 
-        if (($in['notify'] ?? true) && $booking->user_id) {
+        if (($in['notify'] ?? true) && $booking->contactEmail()) {
             $this->notify->confirmed($booking->fresh());
         }
 

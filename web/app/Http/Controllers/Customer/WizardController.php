@@ -23,16 +23,11 @@ class WizardController extends Controller
 
     private const DEFAULT_PREFS = ['guard' => 0, 'top' => 'Medium', 'beard' => 'None', 'extras' => [], 'notes' => ''];
 
-    private function shop(): Shop
-    {
-        return Shop::where('is_partner', true)->where('coming_soon', false)->firstOrFail();
-    }
-
     private function draft(): array
     {
         $d = session('draft');
         if (! is_array($d)) {
-            throw new HttpResponseException(redirect()->route('customer.home')->with('toast_error', 'Start a booking from the shop page.'));
+            throw new HttpResponseException(redirect()->route('customer.book.shops')->with('toast_error', 'Start by choosing a barbershop.'));
         }
 
         return $d;
@@ -61,9 +56,8 @@ class WizardController extends Controller
         return Booking::durationFor($this->service($d), $this->styleOf($d));
     }
 
-    private function newDraft(Request $r, ?int $serviceId, ?int $styleId): array
+    private function newDraft(Request $r, Shop $shop, ?int $serviceId = null, ?int $styleId = null): array
     {
-        $shop = $this->shop();
         $user = $r->user();
         $service = $serviceId
             ? Service::where('shop_id', $shop->id)->where('active', true)->findOrFail($serviceId)
@@ -71,36 +65,77 @@ class WizardController extends Controller
         if ($styleId) {
             Style::visible()->where('shop_id', $shop->id)->findOrFail($styleId);
         }
-        $pref = $user->preference;
-        $fav = $user->favorite_barber_id && Barber::where('shop_id', $shop->id)->where('active', true)->whereKey($user->favorite_barber_id)->exists()
+        $pref = $user?->preference;
+        $fav = $user?->favorite_barber_id && Barber::where('shop_id', $shop->id)->where('active', true)->whereKey($user->favorite_barber_id)->exists()
             ? (int) $user->favorite_barber_id : 'any';
 
         return [
             'shop_id' => $shop->id, 'service_id' => $service->id, 'style_id' => $styleId, 'photo_path' => null, 'barber' => $fav,
             'prefs' => $pref ? array_merge(self::DEFAULT_PREFS, array_filter($pref->toBookingPrefs(), fn ($v) => $v !== null)) : self::DEFAULT_PREFS,
-            'usual' => (bool) $pref, 'save_usual' => true, 'date' => null, 'start_min' => null,
+            'usual' => (bool) $pref, 'save_usual' => (bool) $user, 'date' => null, 'start_min' => null,
+            'contact' => ['name' => $user?->name ?? '', 'mobile' => $user?->mobile ?? '', 'email' => $user?->email ?? ''],
+            'contact_done' => (bool) $user,
         ];
+    }
+
+    private function bookableShops()
+    {
+        return Shop::where('is_partner', true)->where('coming_soon', false)->orderBy('id')->get();
+    }
+
+    // Step 1: choose a barbershop
+    public function shops()
+    {
+        return view('customer.book.shops', [
+            'shops' => Shop::orderByDesc('is_partner')->orderBy('coming_soon')->orderBy('distance_km')->get(),
+            'open' => Shop::all()->mapWithKeys(fn ($s) => [$s->id => HomeController::openNow($s)]),
+        ]);
     }
 
     public function start(Request $request)
     {
-        $data = $request->validate(['service_id' => 'nullable|integer', 'style_id' => 'nullable|integer']);
-        $d = $this->newDraft($request, $data['service_id'] ?? null, $data['style_id'] ?? null);
-        session(['draft' => $d]);
+        $data = $request->validate(['shop_id' => 'required|integer', 'service_id' => 'nullable|integer', 'style_id' => 'nullable|integer']);
+        $shop = $this->bookableShops()->firstWhere('id', (int) $data['shop_id']);
+        abort_unless($shop, 404);
+        session(['draft' => $this->newDraft($request, $shop, $data['service_id'] ?? null, $data['style_id'] ?? null)]);
 
-        return redirect()->route(! empty($d['style_id']) ? 'customer.book.barber' : 'customer.book.style');
+        return redirect()->route('customer.book.details');
     }
 
     public function quick(Request $request)
     {
         $pref = $request->user()->preference;
         $styleId = $pref?->style_id && Style::visible()->whereKey($pref->style_id)->exists() ? $pref->style_id : null;
-        session(['draft' => $this->newDraft($request, null, $styleId)]);
+        session(['draft' => $this->newDraft($request, $this->bookableShops()->firstOrFail(), null, $styleId)]);
 
         return redirect()->route('customer.book.schedule');
     }
 
-    // Step 1
+    // Step 2: who is booking
+    public function details()
+    {
+        $d = $this->draft();
+
+        return view('customer.book.details', ['d' => $d, 'shop' => Shop::findOrFail($d['shop_id'])]);
+    }
+
+    public function saveDetails(Request $request)
+    {
+        $d = $this->draft();
+        $request->merge(['mobile' => preg_replace('/[^\d+]/', '', (string) $request->input('mobile'))]);
+        $v = $request->validate([
+            'name' => 'required|string|min:2|max:80',
+            'mobile' => ['required', 'regex:/^(\+?63|0)9\d{9}$/'],
+            'email' => 'nullable|email|max:120',
+        ], ['mobile.regex' => 'Enter a Philippine mobile number like 0917 123 4567.', 'name.required' => 'Please enter your name.']);
+        $this->put(['contact' => [
+            'name' => trim($v['name']), 'mobile' => preg_replace('/\D+/', '', $v['mobile']), 'email' => trim((string) ($v['email'] ?? '')),
+        ], 'contact_done' => true]);
+
+        return redirect()->route('customer.book.style');
+    }
+
+    // Step 3
     public function style(Request $request)
     {
         $d = $this->draft();
@@ -111,19 +146,25 @@ class WizardController extends Controller
             ->when(! in_array($cat, ['Trending', 'All'], true), fn ($q) => $q->where('category', $cat))
             ->orderBy('id')->get();
 
-        return view('customer.book.style', ['d' => $d, 'styles' => $styles, 'cat' => $cat, 'cats' => $cats, 'service' => $this->service($d)]);
+        return view('customer.book.style', ['d' => $d, 'styles' => $styles, 'cat' => $cat, 'cats' => $cats, 'service' => $this->service($d),
+            'services' => Service::where('shop_id', $d['shop_id'])->where('active', true)->orderBy('id')->get()]);
     }
 
     public function saveStyle(Request $request)
     {
         $d = $this->draft();
         $request->validate([
+            'service_id' => 'nullable|integer',
             'style_id' => 'nullable|integer',
             'action' => 'nullable|in:continue,skip,remove_photo',
             'photo' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
         ], ['photo.max' => 'The photo must be 4 MB or smaller.', 'photo.mimes' => 'Use a JPG, PNG or WEBP photo.']);
 
         $patch = [];
+        if ($request->filled('service_id')) {
+            Service::where('shop_id', $d['shop_id'])->where('active', true)->findOrFail($request->input('service_id'));
+            $patch['service_id'] = (int) $request->input('service_id');
+        }
         if ($request->filled('style_id')) {
             Style::visible()->where('shop_id', $d['shop_id'])->findOrFail($request->input('style_id'));
             $patch['style_id'] = (int) $request->input('style_id');
@@ -136,7 +177,7 @@ class WizardController extends Controller
             $patch['photo_path'] = null;
         }
         // Duration may change with the style, so a chosen time must be picked again.
-        if (($patch['style_id'] ?? $d['style_id']) !== $d['style_id']) {
+        if (($patch['style_id'] ?? $d['style_id']) !== $d['style_id'] || ($patch['service_id'] ?? $d['service_id']) !== $d['service_id']) {
             $patch['date'] = null;
             $patch['start_min'] = null;
         }
@@ -149,7 +190,7 @@ class WizardController extends Controller
         return redirect()->route('customer.book.barber');
     }
 
-    // Step 2
+    // Step 4
     public function barber()
     {
         $d = $this->draft();
@@ -196,7 +237,7 @@ class WizardController extends Controller
         return redirect()->route('customer.book.schedule');
     }
 
-    // Step 3
+    // Step 5
     public function schedule(Request $request)
     {
         $d = $this->draft();
@@ -233,7 +274,7 @@ class WizardController extends Controller
         return redirect()->route('customer.book.review');
     }
 
-    // Step 4
+    // Step 6
     public function review()
     {
         $d = $this->draft();
@@ -263,40 +304,46 @@ class WizardController extends Controller
         if (empty($d['date']) || $d['start_min'] === null) {
             return redirect()->route('customer.book.schedule');
         }
+        $c = $d['contact'] ?? [];
+        if (empty($d['contact_done']) || empty($c['name']) || empty($c['mobile'])) {
+            return redirect()->route('customer.book.details')->with('toast_error', 'Please tell us who is booking.');
+        }
+        // Light abuse guard for guest bookings: a few open bookings per phone number.
+        $open = Booking::where('guest_mobile', $c['mobile'])->whereIn('status', ['pending', 'confirmed'])
+            ->whereDate('date', '>=', now()->format('Y-m-d'))->count();
+        if ($open >= 3) {
+            return redirect()->route('customer.book.review')->with('toast_error', 'This mobile number already has 3 upcoming bookings. Please cancel one first or call the shop.');
+        }
+        $user = $request->user();
         try {
             $booking = $svc->create([
                 'shop_id' => $d['shop_id'], 'service_id' => $d['service_id'], 'style_id' => $d['style_id'],
                 'barber_id' => $d['barber'], 'date' => $d['date'], 'start_min' => (int) $d['start_min'],
-                'user_id' => $request->user()->id, 'prefs' => $d['prefs'], 'photo_path' => $d['photo_path'],
+                'user_id' => $user?->id, 'guest_name' => $c['name'], 'guest_mobile' => $c['mobile'], 'guest_email' => $c['email'] ?: null,
+                'prefs' => $d['prefs'], 'photo_path' => $d['photo_path'],
             ]);
         } catch (SlotTakenException $e) {
             $this->put(['start_min' => null]);
 
             return redirect()->route('customer.book.schedule', ['date' => $d['date']])->withErrors(['slot' => $e->getMessage()]);
         }
-        if (! empty($d['save_usual'])) {
-            $svc->saveUsual($request->user()->id, $d['style_id'], $d['prefs']);
+        if ($user && ! empty($d['save_usual'])) {
+            $svc->saveUsual($user->id, $d['style_id'], $d['prefs']);
         }
         session()->forget('draft');
 
-        return redirect()->route('customer.booked', $booking);
-    }
-
-    public function done(Request $request, Booking $booking)
-    {
-        abort_unless($booking->user_id === $request->user()->id, 404);
-        $booking->load(['barber', 'service', 'style', 'shop']);
-
-        return view('customer.done', ['b' => $booking, 'user' => $request->user()]);
+        return redirect()->route('guest.booking', $booking->manage_token)->with('just_booked', true);
     }
 
     /** JSON slots for the schedule screens (progressive enhancement). */
     public function slots(Request $request)
     {
-        $request->validate(['date' => 'required|date_format:Y-m-d', 'barber' => 'nullable|string', 'booking' => 'nullable|integer']);
+        $request->validate(['date' => 'required|date_format:Y-m-d', 'barber' => 'nullable|string', 'booking' => 'nullable|integer', 'token' => 'nullable|string|max:40']);
         $exclude = null;
         if ($request->filled('booking')) {
-            $b = Booking::where('user_id', $request->user()->id)->findOrFail($request->integer('booking'));
+            $b = $request->filled('token')
+                ? Booking::where('manage_token', $request->query('token'))->findOrFail($request->integer('booking'))
+                : Booking::where('user_id', $request->user()?->id ?? 0)->findOrFail($request->integer('booking'));
             $shop = $b->shop;
             $dur = (int) $b->duration;
             $sel = $b->barber_id;

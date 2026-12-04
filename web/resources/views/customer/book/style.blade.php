@@ -1,15 +1,22 @@
 @extends('layouts.customer')
 @section('title', 'Choose a style - BarberBook PH')
-@section('back', route('customer.shop', $d['shop_id']))
+@section('back', route('customer.book.details'))
 @push('head')<link rel="stylesheet" href="{{ asset('css/customer.css') }}">@endpush
 @section('content')
-@include('customer.partials.stepbar', ['cur' => 1])
-<p class="small muted">Pick the cut you want. Images are references, and your barber confirms the cut in the chair. Service: {{ $service->name }}.</p>
+@include('customer.partials.stepbar', ['cur' => 3])
+<h2 class="up">What would you like?</h2>
+<p class="small muted">Pick a service, then the style you want. Images are references, and your barber confirms the cut in the chair.</p>
 <div class="row wrap" role="group" aria-label="Style categories">
     @foreach ($cats as $c)<a class="chip {{ $cat === $c ? 'on' : '' }}" href="{{ route('customer.book.style', ['cat' => $c]) }}">{{ $c }}</a>@endforeach
 </div>
 <form method="post" action="{{ route('customer.book.style.save') }}" enctype="multipart/form-data" class="col">
     @csrf
+    <div class="row wrap" role="radiogroup" aria-label="Service">
+        @foreach ($services as $sv)
+            <label class="chip pick"><input type="radio" name="service_id" value="{{ $sv->id }}" {{ $service->id === $sv->id ? 'checked' : '' }}><span>{{ $sv->name }} &middot; {{ \App\Support\Fmt::money($sv->price) }}</span></label>
+        @endforeach
+    </div>
+    <p class="tiny muted">Sample prices. Final prices come from the partner shop.</p>
     @if ($styles->isEmpty())
         <div class="empty"><p class="muted">No styles in this category yet.</p><a class="btn secondary sm" href="{{ route('customer.book.style', ['cat' => 'All']) }}">Show all styles</a></div>
     @else

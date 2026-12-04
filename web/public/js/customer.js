@@ -45,7 +45,8 @@
     if (!btn || btn.disabled) return;
     e.preventDefault();
     var url = card.dataset.api + '?date=' + encodeURIComponent(btn.value) + '&barber=' + encodeURIComponent(card.dataset.barber || 'any') +
-      (card.dataset.booking ? '&booking=' + encodeURIComponent(card.dataset.booking) : '');
+      (card.dataset.booking ? '&booking=' + encodeURIComponent(card.dataset.booking) : '') +
+      (card.dataset.token ? '&token=' + encodeURIComponent(card.dataset.token) : '');
     fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
       .then(function (data) {

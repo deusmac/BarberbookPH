@@ -7,8 +7,9 @@
         <div class="wrapin">
             <a class="logo" href="{{ url('/') }}">BARBER<b>BOOK</b> PH</a>
             <span class="grow"></span>
+            <a class="btn secondary sm" href="{{ route('guest.find') }}">Find my booking</a>
             <a class="btn secondary sm" href="{{ route('login') }}">Sign in</a>
-            <a class="btn sm" href="{{ route('register') }}">Create account</a>
+            <a class="btn sm" href="{{ route('customer.book.shops') }}">Book now</a>
         </div>
     </header>
     <main>
@@ -17,7 +18,7 @@
                 <h1>Book your haircut online. Get the cut you asked for.</h1>
                 <p class="lead">Pick a barber and a time, save your haircut preferences once, and skip the waiting line. Your barber reads your card before the first snip.</p>
                 <div class="row wrap" style="margin-top:18px">
-                    <a class="btn" href="{{ route('register') }}">Book a haircut</a>
+                    <a class="btn" href="{{ route('customer.book.shops') }}">Book a haircut</a>
                     <a class="btn secondary" href="{{ route('login') }}">I have an account</a>
                 </div>
                 <p class="small" style="margin-top:12px">No payment online. You pay at the shop.</p>
@@ -28,7 +29,7 @@
                 <h3 style="margin-top:10px">{{ $shop->name }}</h3>
                 <p class="muted">{{ $shop->area }}</p>
                 <p class="small">Open {{ \App\Support\Fmt::time(\App\Support\Fmt::hhmm($shop->open_time)) }} to {{ \App\Support\Fmt::time(\App\Support\Fmt::hhmm($shop->close_time)) }}</p>
-                <a class="btn block" style="margin-top:12px" href="{{ route('register') }}">Book here</a>
+                <a class="btn block" style="margin-top:12px" href="{{ route('customer.book.shops') }}">Book here</a>
             </div>
             @endif
         </div></section>
@@ -44,7 +45,7 @@
 
         @if ($styles->isNotEmpty())
         <section class="lsec alt"><div class="wrapin">
-            <div class="row sp wrap"><h2 class="up">Popular styles</h2><a class="btn secondary sm" href="{{ route('register') }}">See all styles</a></div>
+            <div class="row sp wrap"><h2 class="up">Popular styles</h2><a class="btn secondary sm" href="{{ route('customer.book.shops') }}">Book one of these</a></div>
             <div class="styles-grid">
                 @foreach ($styles as $s)
                     <div class="scard"><x-style-art :style="$s"/><div class="b up">{{ $s->name }}</div><div class="tiny muted">{{ $s->category }} &middot; about {{ $s->mins }} min</div></div>

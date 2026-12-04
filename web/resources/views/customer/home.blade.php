@@ -39,7 +39,7 @@
 <div class="shoplist stag">
     @forelse ($shops as $s)
         @if ($s->isBookable())
-            <a class="card hover linkcard" href="{{ route('customer.shop', $s) }}">
+            <a class="card hover linkcard" href="{{ route('customer.book.shops') }}">
                 <div class="row sp"><div class="b up" style="font-size:18px">{{ $s->name }}</div>
                     @if ($open[$s->id])<span class="badge g">Open now</span>@else<span class="badge">Closed now</span>@endif</div>
                 <div class="small muted" style="margin-top:4px">{{ $s->area }}@if ($s->distance_km) · {{ $s->distance_km }} km away @endif</div>

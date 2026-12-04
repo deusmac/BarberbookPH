@@ -43,15 +43,13 @@ class NotificationService
     private function dispatch(Booking $b, string $kind, string $subject, string $intro): void
     {
         $b->loadMissing('user', 'barber', 'shop', 'service', 'style');
-        $user = $b->user;
-        if (! $user) {
-            return; // walk-in guests have no contact details
+        $to = $b->contactEmail();
+        if (! $to) {
+            return; // no email given (walk-ins, or a guest who chose not to share one)
         }
-        if ($user->email) {
-            $this->run($b, 'email', $kind, $user->email, $subject, $intro, function () use ($b, $kind, $subject, $intro, $user) {
-                Mail::to($user->email)->send(new BookingMail($b, $kind, $subject, $intro));
-            });
-        }
+        $this->run($b, 'email', $kind, $to, $subject, $intro, function () use ($b, $kind, $subject, $intro, $to) {
+            Mail::to($to)->send(new BookingMail($b, $kind, $subject, $intro));
+        });
     }
 
     private function run(Booking $b, string $channel, string $kind, string $to, ?string $subject, string $body, callable $send): void

@@ -9,7 +9,7 @@
             <a class="nav {{ request()->routeIs($r.'*') ? 'on' : '' }}" href="{{ route($r) }}">{{ $label }}</a>
         @endforeach
         <span class="grow"></span>
-        @if (auth()->user()->isAdmin())<a class="nav {{ request()->routeIs('admin.*') ? 'on' : '' }}" href="{{ route('admin.settings') }}">Admin settings</a>@endif
+        @if (auth()->user()->isAdmin())<a class="nav {{ request()->routeIs('admin.*') ? 'on' : '' }}" href="{{ route('admin.dashboard') }}">Admin panel</a>@endif
         <form method="post" action="{{ route('logout') }}">@csrf<button class="btn secondary sm block" type="submit">Sign out</button></form>
     </aside>
     <main class="omain">
