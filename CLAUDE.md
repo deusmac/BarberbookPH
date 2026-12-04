@@ -20,7 +20,7 @@
 - Tests: `cd web && php artisan test` (54 tests, 404 assertions at last run, 2026-12-04). Browser E2E was run with Playwright against `php artisan serve` on SQLite (scripts were throwaway, in /tmp).
 - NOT done / unverified: real Resend send (needs API key); MySQL run; deployment; owner pages at 390px width (only desktop checked); real shop data; Chapter 3 of the thesis. Done 2026-12-04: password reset, email verification (required to confirm a booking), rate limits on auth and booking routes.
 - Default theme is now **Brutal** (JC's call, 2026-12-05). The theme is a site-wide setting (`settings` table, `App\Support\Site`), chosen by the owner at `/owner/settings` or the admin at `/admin/settings`. Visitors get no theme switch. Role `admin` (made with `php artisan user:make-admin <email>`) uses the owner area plus admin settings.
-- Customer pages are a responsive website (top nav on desktop, bottom tabs on phones, `public/css/site.css`). Style gallery shows `public/img/styles/<art>.jpg` when the file exists, else the SVG illustration. Real photos are NOT generated yet (Kloudboard had 0 credits).
+- Customer pages are a responsive website (top nav on desktop, bottom tabs on phones, `public/css/site.css`). Style gallery shows `public/img/styles/<art>.jpg` when the file exists, else the SVG illustration. The 12 real-looking portraits (made in ChatGPT by JC, one consistent studio set) are in `web/public/img/styles/`. JC rejected free AI images from pollinations; do not regenerate.
 - Live on JC's Vultr box (shared with n8n and Athena behind Caddy): https://barberbook.45-32-115-106.sslip.io, SQLite, PHP-FPM. Update with `deploy/update.sh` (needs a read-only deploy key, see the script header).
 
 ## 2. Decisions (do not relitigate without JC)
