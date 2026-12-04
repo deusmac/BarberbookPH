@@ -64,7 +64,7 @@ chown -R www-data:www-data database storage bootstrap/cache; chgrp www-data .env
 
 runuser -u www-data -- php artisan migrate --force
 [ "${FIRST:-}" = 1 ] && runuser -u www-data -- php artisan db:seed --force
-runuser -u www-data -- php artisan storage:link || true
+php artisan storage:link || true   # as root: www-data cannot write into public/
 runuser -u www-data -- sh -c 'php artisan config:cache && php artisan route:cache && php artisan view:cache'
 
 # Add one Caddy site block. Validate first; restore the old file if the new one is invalid. Reload is graceful.
