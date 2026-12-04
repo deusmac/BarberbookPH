@@ -6,6 +6,7 @@
 - Email provider switched from Gmail to Resend (SMTP, `.env` only). Docs updated.
 - Security review fixes: production pins the URL root to `APP_URL` (no Host-header poisoning of emailed links); password reset deletes the user's database sessions; `auth.session` middleware on authenticated routes. 55 tests.
 - Added `deploy/vultr-setup.sh` (one-shot Ubuntu 24.04 server setup) and a Vultr section in `docs/DEPLOY.md`. Script syntax-checked only, not run on a real server.
+- Added `deploy/vultr-shared-setup.sh` for JC's existing Vultr box (Caddy on 80/443, n8n and Athena in Docker, 1 GB RAM): PHP-FPM + SQLite + one Caddy block, no nginx/MySQL. Not yet run on the server.
 - Open: Resend API key + test send, MySQL run, deploy (host to be confirmed by JC), owner pages at 390px, real shop data, Chapter 3.
 
 ## 2026-10-09 (session 1, continued)
