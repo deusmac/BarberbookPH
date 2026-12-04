@@ -67,6 +67,19 @@ class AccountSecurityTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_reset_signs_out_existing_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+        $user = User::factory()->create(['role' => 'customer']);
+        \DB::table('sessions')->insert(['id' => 'old', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
+
+        $this->post('/reset-password', [
+            'token' => Password::createToken($user), 'email' => $user->email,
+            'password' => 'brand-new-pass', 'password_confirmation' => 'brand-new-pass',
+        ]);
+        $this->assertDatabaseMissing('sessions', ['id' => 'old']);
+    }
+
     public function test_bad_reset_token_is_rejected(): void
     {
         $user = User::factory()->create(['role' => 'customer']);

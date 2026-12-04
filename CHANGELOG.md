@@ -4,6 +4,8 @@
 - Fresh-clone fix: added `web/tests/Unit/.gitkeep` (PHPUnit aborted without the directory). Suite verified green.
 - Added password reset (`/forgot-password`, throttled, same answer for unknown emails), email verification (sent at registration, required only to confirm a booking, banner + resend), throttles on booking start/confirm/reschedule/cancel/slots. 6 new tests (54 total).
 - Email provider switched from Gmail to Resend (SMTP, `.env` only). Docs updated.
+- Security review fixes: production pins the URL root to `APP_URL` (no Host-header poisoning of emailed links); password reset deletes the user's database sessions; `auth.session` middleware on authenticated routes. 55 tests.
+- Added `deploy/vultr-setup.sh` (one-shot Ubuntu 24.04 server setup) and a Vultr section in `docs/DEPLOY.md`. Script syntax-checked only, not run on a real server.
 - Open: Resend API key + test send, MySQL run, deploy (host to be confirmed by JC), owner pages at 390px, real shop data, Chapter 3.
 
 ## 2026-10-09 (session 1, continued)

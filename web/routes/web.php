@@ -19,7 +19,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
     Route::post('/email/verification-notification', [VerificationController::class, 'send'])->middleware('throttle:3,1')->name('verification.send');
@@ -27,5 +27,5 @@ Route::middleware('auth')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Customer area (routes/customer.php) and owner area (routes/owner.php).
-Route::middleware(['auth', 'role:customer'])->group(base_path('routes/customer.php'));
-Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(base_path('routes/owner.php'));
+Route::middleware(['auth', 'auth.session', 'role:customer'])->group(base_path('routes/customer.php'));
+Route::middleware(['auth', 'auth.session', 'role:owner'])->prefix('owner')->name('owner.')->group(base_path('routes/owner.php'));
