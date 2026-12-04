@@ -2,7 +2,7 @@
 # BarberBook PH on a server that ALREADY runs Caddy (and other apps such as n8n/Athena in Docker).
 # Does not touch Docker, nginx or MySQL. Adds PHP-FPM, the app (SQLite) and one Caddy site block.
 #   GITHUB_TOKEN=<read-only token> OWNER_EMAIL=you@example.com bash vultr-shared-setup.sh
-# Optional: DOMAIN (default <ip-with-dashes>.sslip.io, free, gets HTTPS from Caddy),
+# Optional: DOMAIN (default barberbook.<ip-with-dashes>.sslip.io, free, gets HTTPS from Caddy),
 #           RESEND_API_KEY, MAIL_FROM, BRANCH (default main), CADDYFILE (default /etc/caddy/Caddyfile)
 set -euo pipefail
 : "${GITHUB_TOKEN:?set GITHUB_TOKEN (fine-grained, read-only, repo deusmac/BarberbookPH)}"
@@ -11,7 +11,7 @@ RESEND_API_KEY="${RESEND_API_KEY:-}"; MAIL_FROM="${MAIL_FROM:-onboarding@resend.
 BRANCH="${BRANCH:-main}"; CADDYFILE="${CADDYFILE:-/etc/caddy/Caddyfile}"
 APP=/var/www/barberbook
 IP="$(curl -4fsS https://ifconfig.me || hostname -I | awk '{print $1}')"
-DOMAIN="${DOMAIN:-${IP//./-}.sslip.io}"
+DOMAIN="${DOMAIN:-barberbook.${IP//./-}.sslip.io}"
 OWNERPASS="$(openssl rand -base64 12 | tr -d '/+=')"
 [ -f "$CADDYFILE" ] || { echo "Caddyfile not found at $CADDYFILE (set CADDYFILE=)"; exit 1; }
 CADDYUSER="$(ps -o user= -p "$(pgrep -x caddy | head -1)" | tr -d ' ')"; : "${CADDYUSER:=caddy}"

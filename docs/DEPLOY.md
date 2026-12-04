@@ -18,7 +18,7 @@ Tests: `php artisan test`.
 Create a Vultr Cloud Compute server (Ubuntu 24.04, 1 GB RAM is enough, Singapore region is closest). Optionally point a domain's A record at its IP first. SSH in as root and run `deploy/vultr-setup.sh` (variables are listed at the top of the file). It installs nginx, PHP 8.3, MySQL, runs migrations and seeders, sets up cron, nightly DB backups (root-only, kept 14 days, in /var/backups/barberbook) and HTTPS (when `DOMAIN` is set), and prints the owner login. Re-run it to update (it pulls and migrates, keeps `.env`).
 
 ### Server that already runs Caddy, n8n or Athena (JC's Vultr box)
-Use `deploy/vultr-shared-setup.sh` instead. It adds PHP-FPM (3 workers max), the app on SQLite (MySQL would not fit in 1 GB beside the Docker apps) and one Caddy site block (validated, old Caddyfile saved as `Caddyfile.bak-barberbook`). Default address is `https://<ip-with-dashes>.sslip.io`, free, HTTPS from Caddy. It does not touch Docker, n8n or Athena. SQLite is fine for one shop; move to MySQL when the box gets more RAM.
+Use `deploy/vultr-shared-setup.sh` instead. It adds PHP-FPM (3 workers max), the app on SQLite (MySQL would not fit in 1 GB beside the Docker apps) and one Caddy site block (validated, old Caddyfile saved as `Caddyfile.bak-barberbook`). Default address is `https://barberbook.<ip-with-dashes>.sslip.io`, free, HTTPS from Caddy. It does not touch Docker, n8n or Athena. SQLite is fine for one shop; move to MySQL when the box gets more RAM.
 
 ## Production checklist
 1. **Server**: PHP 8.3+, MySQL 8 (or MariaDB 10.6+), a web server pointing at `web/public`. Shared hosting with PHP 8.3 works.
