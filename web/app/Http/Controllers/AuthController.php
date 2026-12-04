@@ -17,7 +17,12 @@ class AuthController extends Controller
             return redirect($u->isOwner() ? route('owner.queue') : route('customer.home'));
         }
 
-        return view('auth.landing', ['shop' => Shop::where('is_partner', true)->first()]);
+        $shop = Shop::where('is_partner', true)->first();
+
+        return view('auth.landing', [
+            'shop' => $shop,
+            'styles' => $shop ? $shop->styles()->where('hidden', false)->orderByDesc('trending')->limit(6)->get() : collect(),
+        ]);
     }
 
     public function showLogin() { return view('auth.login'); }

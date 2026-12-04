@@ -13,6 +13,5 @@
         <button class="btn block" type="submit">Send reset link</button>
         <p class="small muted"><a href="{{ route('login') }}">Back to sign in</a></p>
     </form>
-    @include('partials.theme-switch')
 </div>
 @endsection

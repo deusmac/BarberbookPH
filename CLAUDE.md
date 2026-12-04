@@ -14,12 +14,14 @@
   3. `handoff/`: the thesis backup (Chapters 1-2, decks, UI sources) from the earlier Cowork session. Do not redo that work.
 - **Current phase:** real system built and browser-tested locally (SQLite). Not deployed. No real email sent yet.
 
-## 1. Current status (2026-12-04)
+## 1. Current status (2026-12-05)
 
 - Works (tested): registration with privacy consent, login, roles; customer booking wizard (style, barber + preferences, schedule, review, confirm); duration-aware availability with breaks, days off, past times; double booking impossible; reschedule keeps the reference; cancel with required reason; rating; .ics download; profile with "usual" preferences; owner queue (timeline + list), preference card, status actions, walk-ins, barbers and hours, style manager, services and prices, reports (SVG) + CSV export, feedback; email notifications (confirmed, moved, cancelled, 1-hour reminder).
 - Tests: `cd web && php artisan test` (54 tests, 404 assertions at last run, 2026-12-04). Browser E2E was run with Playwright against `php artisan serve` on SQLite (scripts were throwaway, in /tmp).
 - NOT done / unverified: real Resend send (needs API key); MySQL run; deployment; owner pages at 390px width (only desktop checked); real shop data; Chapter 3 of the thesis. Done 2026-12-04: password reset, email verification (required to confirm a booking), rate limits on auth and booking routes.
-- Default theme is **Claude** (warm beige + terracotta orange, serif headings). Clay and Brutal are selectable.
+- Default theme is now **Brutal** (JC's call, 2026-12-05). The theme is a site-wide setting (`settings` table, `App\Support\Site`), chosen by the owner at `/owner/settings` or the admin at `/admin/settings`. Visitors get no theme switch. Role `admin` (made with `php artisan user:make-admin <email>`) uses the owner area plus admin settings.
+- Customer pages are a responsive website (top nav on desktop, bottom tabs on phones, `public/css/site.css`). Style gallery shows `public/img/styles/<art>.jpg` when the file exists, else the SVG illustration. Real photos are NOT generated yet (Kloudboard had 0 credits).
+- Live on JC's Vultr box (shared with n8n and Athena behind Caddy): https://barberbook.45-32-115-106.sslip.io, SQLite, PHP-FPM. Update with `deploy/update.sh` (needs a read-only deploy key, see the script header).
 
 ## 2. Decisions (do not relitigate without JC)
 

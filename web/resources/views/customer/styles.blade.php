@@ -1,6 +1,7 @@
 @extends('layouts.customer')
 @section('title', 'Styles - BarberBook PH')
 @push('head')<link rel="stylesheet" href="{{ asset('css/customer.css') }}">@endpush
+@section('wide', 'wide')
 @section('content')
 <h2 class="up">Style gallery</h2>
 <p class="small muted">Tap a style to start a booking with it. All images are reference images.</p>

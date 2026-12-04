@@ -10,6 +10,5 @@
         <form method="post" action="{{ route('verification.send') }}">@csrf<button class="btn block" type="submit">Send the link again</button></form>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="btn secondary block" type="submit">Sign out</button></form>
     </div>
-    @include('partials.theme-switch')
 </div>
 @endsection

@@ -6,6 +6,7 @@ use App\Http\Controllers\Owner\FeedbackController;
 use App\Http\Controllers\Owner\QueueController;
 use App\Http\Controllers\Owner\ReportController;
 use App\Http\Controllers\Owner\ServiceController;
+use App\Http\Controllers\Owner\SettingsController;
 use App\Http\Controllers\Owner\StyleController;
 use App\Http\Controllers\Owner\WalkInController;
 use Illuminate\Support\Facades\Route;
@@ -36,3 +37,6 @@ Route::get('/reports', [ReportController::class, 'index'])->name('reports');
 Route::get('/reports/export.csv', [ReportController::class, 'csv'])->name('reports.csv');
 
 Route::get('/feedback', [FeedbackController::class, 'index'])->name('feedback');
+
+Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
+Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');

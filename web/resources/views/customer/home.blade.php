@@ -1,6 +1,7 @@
 @extends('layouts.customer')
 @section('title', 'Home - BarberBook PH')
 @push('head')<link rel="stylesheet" href="{{ asset('css/customer.css') }}">@endpush
+@section('wide', 'wide')
 @section('content')
 <section class="hero">
     <h1>Book your next haircut in under a minute.</h1>
@@ -35,7 +36,7 @@
 </section>
 
 <div class="b up">Shops near Tanza, Cavite</div>
-<div class="col stag">
+<div class="shoplist stag">
     @forelse ($shops as $s)
         @if ($s->isBookable())
             <a class="card hover linkcard" href="{{ route('customer.shop', $s) }}">

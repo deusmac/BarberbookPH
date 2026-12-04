@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\VerificationController;
@@ -29,3 +30,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // Customer area (routes/customer.php) and owner area (routes/owner.php).
 Route::middleware(['auth', 'auth.session', 'role:customer'])->group(base_path('routes/customer.php'));
 Route::middleware(['auth', 'auth.session', 'role:owner'])->prefix('owner')->name('owner.')->group(base_path('routes/owner.php'));
+
+// Platform admin (the developer account): site look and shop details.
+Route::middleware(['auth', 'auth.session', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/settings', [AdminSettingsController::class, 'show'])->name('settings');
+    Route::put('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+});

@@ -17,6 +17,5 @@
         <button class="btn block" type="submit">Create account</button>
         <p class="small muted">Already have an account? <a href="{{ route('login') }}">Sign in</a></p>
     </form>
-    @include('partials.theme-switch')
 </div>
 @endsection

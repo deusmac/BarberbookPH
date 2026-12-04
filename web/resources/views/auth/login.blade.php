@@ -15,6 +15,5 @@
         <p class="small muted"><a href="{{ route('password.request') }}">Forgot your password?</a></p>
         <p class="small muted">New here? <a href="{{ route('register') }}">Create an account</a></p>
     </form>
-    @include('partials.theme-switch')
 </div>
 @endsection

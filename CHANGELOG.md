@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05
+- Deployed to JC's Vultr box (Caddy + PHP-FPM + SQLite) at barberbook.45-32-115-106.sslip.io via `deploy/vultr-shared-setup.sh`; Athena and n8n untouched.
+- Website redesign: landing page (hero, how it works, popular styles, owners), top navigation and footer, responsive grids, phone tabs kept. `public/css/site.css`.
+- Default theme Brutal; theme now a site-wide setting (owner settings + new admin role and `/admin/settings`); theme switch removed from public pages. `user:make-admin` command. 61 tests.
+- Style gallery supports real photos (`public/img/styles/<art>.jpg`). Photos not generated: image credits unavailable.
+- Added `deploy/update.sh`.
+- Open: style photos, owner pages at 390px, real shop data, Resend key, merge to `main`.
+
 ## 2026-12-04
 - Fresh-clone fix: added `web/tests/Unit/.gitkeep` (PHPUnit aborted without the directory). Suite verified green.
 - Added password reset (`/forgot-password`, throttled, same answer for unknown emails), email verification (sent at registration, required only to confirm a booking, banner + resend), throttles on booking start/confirm/reschedule/cancel/slots. 6 new tests (54 total).

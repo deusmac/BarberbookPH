@@ -14,6 +14,5 @@
         <div><label class="lbl" for="password_confirmation">Confirm new password</label><input class="input" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required></div>
         <button class="btn block" type="submit">Change password</button>
     </form>
-    @include('partials.theme-switch')
 </div>
 @endsection
