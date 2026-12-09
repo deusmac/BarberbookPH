@@ -23,3 +23,43 @@ The prototype rebuilt byte-for-byte and its inline JavaScript passed `node --che
 ## Next checks
 
 Run the Laravel suite on the verified ref. With seeded sample data, check the owner pages at 390 px and review keyboard focus and contrast across all three themes. Verify MySQL compatibility against a disposable local database.
+
+## December 9, 2026 cloud checks
+
+- At `81c79e5`, `php artisan test` from `web/` passed 70 tests and 707 assertions using SQLite and local mail capture. Guest booking passed at 390 × 844 with sample data. The owner queue’s List control was blocked by the mobile navigation; retest the List and Open controls at 390 px after correcting the layout.
+- The authorized Namecheap A record for `barberbookph.com` and CNAME for `www` were saved. The new hostname has not been verified live. Finishing the cutover requires an authorized login to the existing web host; no production code or server configuration was changed by this handoff.
+
+### Add `barberbookph.com` to the existing shared Caddy deployment
+
+Use an existing authorized server login with permission to edit and reload Caddy. This is a hostname change for the running BarberBook site. See the [project deployment guide](https://github.com/deusmac/BarberbookPH/blob/main/docs/DEPLOY.md).
+
+1. **Verify DNS and baseline HTTPS.** The Namecheap records have been saved. Confirm public DNS returns `45.32.115.106` for `barberbookph.com` and that `www.barberbookph.com` resolves through its CNAME to the same address. Check for conflicting IPv6 records. Confirm the [legacy BarberBook URL](https://barberbook.45-32-115-106.sslip.io/) responds over HTTPS and record the existing co-hosted services’ usual health-check results.
+
+2. **Back up and edit the BarberBook site block.** Confirm the active Caddy config path and locate the file defining the existing BarberBook site. Check that the new hostnames are available. Back up the file you will edit to a root-only directory outside any Caddy import glob. Keep the existing site directives and add the apex as a second address on the same block.
+
+   ```caddyfile
+   barberbook.45-32-115-106.sslip.io, barberbookph.com {
+       # Keep the existing BarberBook directives here.
+   }
+   ```
+
+   If `www` resolves correctly and has no existing route, add a separate temporary redirect that preserves the path and query string.
+
+   ```caddyfile
+   www.barberbookph.com {
+       redir https://barberbookph.com{uri} 307
+   }
+   ```
+
+3. **Validate, reload, and verify.** Use the active config path if it differs from `/etc/caddy/Caddyfile`.
+
+   ```sh
+   sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&
+     sudo systemctl reload caddy
+   ```
+
+   After certificate issuance, verify the apex home page and `/book` over HTTPS. Check that `www` redirects to the same path and query on the apex, that the legacy URL still serves BarberBook, and that the shared services’ health checks match the baseline.
+
+4. **Check whether Laravel needs `APP_URL` updated.** Inspect the destination hosts on a rendered booking form and internal links. BarberBook uses its configured `APP_URL` for production URL generation. If the deployed app sends visitors back to the legacy hostname and the apex must be primary, verify apex HTTPS first. Back up BarberBook’s `.env` in a root-only location, change only `APP_URL` to `https://barberbookph.com`, and rebuild the application’s config cache as its normal runtime user. If SMTP derives its EHLO hostname from `APP_URL`, coordinate that dependency before editing. Recheck generated URLs and legacy access using read-only requests.
+
+5. **Roll back if verification fails.** If Caddy validation fails, restore the edited file before reloading. If routing regresses after reload, restore the Caddy backup, validate the restored configuration, reload, and recheck the legacy URL and shared services. If the `APP_URL` change causes a regression, restore the `.env` backup and rebuild the same config cache.
