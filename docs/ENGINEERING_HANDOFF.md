@@ -27,7 +27,7 @@ Run the Laravel suite on the verified ref. With seeded sample data, check the ow
 ## December 9, 2026 cloud checks
 
 - At `81c79e5`, `php artisan test` from `web/` passed 70 tests and 707 assertions using SQLite and local mail capture. Guest booking passed at 390 × 844 with sample data. The owner queue’s List control was blocked by the mobile navigation; retest the List and Open controls at 390 px after correcting the layout.
-- The authorized Namecheap A record for `barberbookph.com` and CNAME for `www` were saved. The new hostname has not been verified live. Finishing the cutover requires an authorized login to the existing web host; no production code or server configuration was changed by this handoff.
+- The authorized Namecheap A record for `barberbookph.com` and CNAME for `www` were saved. The domain cutover is complete. The existing Caddy site serves `https://barberbookph.com` and `https://www.barberbookph.com`; the legacy URL still responds. Caddy was backed up, validated, and reloaded. BarberBook’s application URL now points to the apex hostname; the existing SMTP greeting hostname was explicitly preserved. Verified the homepage and booking page over HTTPS, and the rendered booking page no longer references the legacy host. No real booking or mail was sent during verification. The steps below are retained as a recovery runbook.
 
 ### Add `barberbookph.com` to the existing shared Caddy deployment
 
